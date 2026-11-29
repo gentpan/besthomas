@@ -25,8 +25,21 @@ export async function homeMetadata(lang: Lang): Promise<Metadata> {
   };
 }
 
-export async function HomeView({ lang }: { lang: Lang }) {
-  const [site, posts, projects] = await Promise.all([getSiteSettings(), listPosts({ lang }), listProjects(lang)]);
+/** Posts shown on one page of the home list. */
+const PAGE_SIZE = 10;
+
+/** The page number from a `?page=` query value; anything unusable means the first page. */
+export function pageParam(value: string | string[] | undefined): number {
+  const n = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(n) && n > 1 ? n : 1;
+}
+
+export async function HomeView({ lang, page = 1 }: { lang: Lang; page?: number }) {
+  const [site, allPosts, projects] = await Promise.all([getSiteSettings(), listPosts({ lang }), listProjects(lang)]);
+  const pageCount = Math.max(1, Math.ceil(allPosts.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const posts = allPosts.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const pageHref = (n: number) => (n > 1 ? `${homePath(lang)}?page=${n}` : homePath(lang));
   const { name, intro } = site[lang];
   const t = UI[lang];
   const introHtml = addLinkIcons(await renderMarkdown(intro), site.links);
@@ -67,6 +80,28 @@ export async function HomeView({ lang }: { lang: Lang }) {
         <p className="empty-note rise" style={delay(480)}>
           {t.noPosts}
         </p>
+      )}
+
+      {pageCount > 1 && (
+        <nav className="pager rise" style={delay(640)} aria-label={t.pagesNav}>
+          {current > 1 ? (
+            <Link href={pageHref(current - 1)} rel="prev">
+              <span aria-hidden="true">←</span> {t.prevPage}
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="pager-count">
+            {current} / {pageCount}
+          </span>
+          {current < pageCount ? (
+            <Link href={pageHref(current + 1)} rel="next">
+              {t.nextPage} <span aria-hidden="true">→</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
       )}
 
       <div className="stars rise" style={delay(700)} aria-hidden="true">
