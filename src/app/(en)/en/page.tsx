@@ -1,9 +1,9 @@
-import { HomeView, homeMetadata, pageParam } from "@/components/site/home-view";
+import { HomeView, homeMetadata } from "@/components/site/home-view";
 
 export const dynamic = "force-dynamic";
 
 export const generateMetadata = () => homeMetadata("en");
 
-export default async function EnglishHomePage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  return <HomeView lang="en" page={pageParam((await searchParams).page)} />;
+export default function EnglishHomePage() {
+  return <HomeView lang="en" />;
 }

@@ -713,6 +713,11 @@ html:has(.home-page) {
   flex-shrink: 0;
 }
 
+.home-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .home-page .intro {
   margin-top: clamp(20px, 6.5vh, 72px);
 }

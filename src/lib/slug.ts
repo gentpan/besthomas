@@ -19,6 +19,7 @@ export const RESERVED_SLUGS = new Set([
   "favicon",
   "login",
   "projects",
+  "page",
   "_next",
   "en",
   "zh",
