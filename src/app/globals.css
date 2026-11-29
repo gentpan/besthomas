@@ -610,7 +610,7 @@ a.external::after {
 
   .post-title {
     font-size: 16.5px;
-    text-wrap: balance;
+    text-wrap: pretty;
   }
 
   .post-leader {
@@ -1097,7 +1097,8 @@ html:has(.home-page) {
   line-height: 1.2;
   letter-spacing: -0.0234em;
   color: var(--ink-title);
-  text-wrap: balance;
+  /* Fill each line before breaking (balance split long titles into two short halves); pretty only avoids a lone last word. */
+  text-wrap: pretty;
 }
 
 @media (min-width: 640px) {
