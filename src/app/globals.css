@@ -1103,7 +1103,7 @@ html:has(.home-page) {
 
 @media (min-width: 640px) {
   .article-title {
-    font-size: clamp(32px, calc(2.0833vw + 18.667px), 40px);
+    font-size: 32px;
   }
 }
 
