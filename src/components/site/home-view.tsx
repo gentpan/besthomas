@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatListDate } from "@/lib/dates";
 import { feedPath, homePath, postPath, projectsPath, UI, type Lang } from "@/lib/i18n";
+import { addLinkIcons } from "@/lib/link-icons";
 import { renderMarkdown } from "@/lib/markdown";
 import { delay } from "@/lib/motion";
 import { listPosts } from "@/lib/posts";
@@ -28,7 +29,7 @@ export async function HomeView({ lang }: { lang: Lang }) {
   const [site, posts, projects] = await Promise.all([getSiteSettings(), listPosts({ lang }), listProjects(lang)]);
   const { name, intro } = site[lang];
   const t = UI[lang];
-  const introHtml = await renderMarkdown(intro);
+  const introHtml = addLinkIcons(await renderMarkdown(intro), site.links);
 
   return (
     <main className="page home-page">

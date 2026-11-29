@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { homePath, projectsPath, UI, type Lang } from "@/lib/i18n";
+import { addLinkIcons } from "@/lib/link-icons";
 import { excerpt, renderMarkdown } from "@/lib/markdown";
 import { delay } from "@/lib/motion";
 import { groupProjects, listProjects, type ProjectCard } from "@/lib/projects";
@@ -79,7 +80,7 @@ function ProjectItem({ project, lang }: { project: ProjectCard; lang: Lang }) {
 export async function ProjectsView({ lang }: { lang: Lang }) {
   const [site, { intro, items }] = await Promise.all([getSiteSettings(), listProjects(lang)]);
   const t = UI[lang];
-  const introHtml = intro ? await renderMarkdown(intro) : "";
+  const introHtml = intro ? addLinkIcons(await renderMarkdown(intro), site.links) : "";
   const groups = groupProjects(items);
   // Stagger the entrance down the page, capped so long lists don't keep you waiting.
   let n = 0;
