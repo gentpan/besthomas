@@ -176,7 +176,9 @@ body {
     background-position: calc(var(--gap-x) - 0.5px) 99.5px;
   }
 
+  /* Pinned to the window, so only the paper scrolls over it. */
   .grid-bg {
+    position: fixed;
     display: block;
     background-image:
       linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
@@ -191,7 +193,7 @@ body {
     mask-composite: intersect;
   }
 
-  /* Darker lines that follow the pointer (set by <GridPointer />). */
+  /* Darker lines that follow the pointer (set by <GridBackground />). */
   .grid-bg::after {
     content: "";
     opacity: 0;
