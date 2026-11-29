@@ -4,6 +4,7 @@ import rehypeShiki from "@shikijs/rehype";
 import type { Element, ElementContent, Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import rehypeStringify from "rehype-stringify";
+import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
@@ -85,6 +86,8 @@ function rehypeSiteTweaks() {
 const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
+  // Lets **bold** close right after Chinese punctuation, e.g. **上午 11:00：**正文
+  .use(remarkCjkFriendly)
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeRaw)
   .use(rehypeShiki, {
@@ -119,9 +122,9 @@ export async function renderMarkdown(markdown: string): Promise<string> {
   return (await renderArticle(markdown)).html;
 }
 
-/** Plain-text excerpt for meta descriptions and RSS. */
-export function excerpt(markdown: string, max = 120): string {
-  const text = markdown
+/** Markdown with code, tags, images, link targets and syntax marks removed. */
+function plainText(markdown: string): string {
+  return markdown
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
@@ -130,5 +133,20 @@ export function excerpt(markdown: string, max = 120): string {
     .replace(/[*_`~|]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/** Plain-text excerpt for meta descriptions and RSS. */
+export function excerpt(markdown: string, max = 120): string {
+  const text = plainText(markdown);
   return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+}
+
+/** Length of an article (Chinese characters + other words) and its reading time in minutes. */
+export function readingStats(markdown: string): { words: number; minutes: number } {
+  const text = plainText(markdown);
+  const cjk = text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)?.length ?? 0;
+  const latin = text.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu, " ").match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  // About 400 Chinese characters or 230 English words a minute.
+  const minutes = Math.max(1, Math.round(cjk / 400 + latin / 230));
+  return { words: cjk + latin, minutes };
 }

@@ -5,7 +5,7 @@ import { LikeButton } from "@/components/like-button";
 import { isAdmin } from "@/lib/auth";
 import { formatLongDate, homePath, otherLang, postPath, UI, type Lang } from "@/lib/i18n";
 import { getLikes } from "@/lib/likes";
-import { excerpt, renderArticle } from "@/lib/markdown";
+import { excerpt, readingStats, renderArticle } from "@/lib/markdown";
 import { delay } from "@/lib/motion";
 import { getPost, listPosts, type Post } from "@/lib/posts";
 import { getSiteSettings } from "@/lib/site";
@@ -55,6 +55,7 @@ export async function PostView({ lang, slug }: { lang: Lang; slug: string }) {
     getLikes(post),
   ]);
   const t = UI[lang];
+  const stats = readingStats(post.body);
   // The list is newest first: "newer" is the previous entry, "older" the next one.
   const index = published.findIndex((p) => p.slug === post.slug);
   const newer = index > 0 ? published[index - 1] : null;
@@ -72,6 +73,10 @@ export async function PostView({ lang, slug }: { lang: Lang; slug: string }) {
         </h1>
         <p className="article-meta rise" style={delay(200)}>
           <time dateTime={post.date}>{formatLongDate(post.date, lang)}</time>
+          <span className="meta-sep" aria-hidden="true">·</span>
+          {t.words(stats.words)}
+          <span className="meta-sep" aria-hidden="true">·</span>
+          {t.readingTime(stats.minutes)}
           {post.draft && <span className="draft-badge">{t.draft}</span>}
         </p>
         <div className="article-body prose rise" style={delay(320)} dangerouslySetInnerHTML={{ __html: html }} />

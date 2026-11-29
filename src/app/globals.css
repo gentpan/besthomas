@@ -1057,6 +1057,10 @@ html:has(.home-page) {
   }
 }
 
+.article-meta .meta-sep {
+  margin-inline: 0.5em;
+}
+
 .article-meta {
   margin-top: 12px;
   font-size: 14px;
@@ -1528,7 +1532,7 @@ html:has(.home-page) {
 
   .post-toc a {
     font-family: var(--font-serif);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.35;
     color: var(--ink-faint);
     text-decoration: none;
@@ -1537,7 +1541,7 @@ html:has(.home-page) {
 
   .post-toc a[data-level="3"] {
     padding-left: 12px;
-    font-size: 15px;
+    font-size: 13px;
   }
 
   .post-toc a:hover {
